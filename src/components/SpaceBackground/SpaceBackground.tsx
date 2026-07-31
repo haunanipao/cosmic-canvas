@@ -55,6 +55,38 @@ function StarFlare({ x, y, sz, dur, del, col }: BrightStar) {
   );
 }
 
+// ─── Milky Way band star generator ──────────────────────────────────────────
+
+interface BandStar { x: number; y: number; sz: number; op: number }
+
+function generateMilkyWayStars(
+  rotation: number,
+  bandWidth: number,
+  density: number,
+): BandStar[] {
+  const count = density * 40;
+  const rotRad = (rotation * Math.PI) / 180;
+  const cosR = Math.cos(rotRad);
+  const sinR = Math.sin(rotRad);
+  const spreadPerp = bandWidth * 10;
+  // Deterministic LCG
+  let seed = 54321;
+  const rand = () => {
+    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const stars: BandStar[] = [];
+  for (let i = 0; i < count; i++) {
+    const t = rand() - 0.5;
+    const perp = (rand() - 0.5) * spreadPerp;
+    const x = 50 + t * 170 * cosR - perp * sinR;
+    const y = 50 + t * 170 * sinR + perp * cosR;
+    if (x < -2 || x > 102 || y < -2 || y > 102) continue;
+    stars.push({ x, y, sz: rand() * 1.5 + 0.3, op: rand() * 0.55 + 0.15 });
+  }
+  return stars;
+}
+
 // ─── SpaceBackground props ────────────────────────────────────────────────────
 
 export interface SpaceBackgroundProps {
@@ -109,40 +141,99 @@ export function SpaceBackground({ config = DEFAULT_SPACE_CONFIG, className = "" 
         />
       ))}
 
-      {/* Milky way diagonal band */}
-      {milkyWay.enabled && (
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            "--mw-op-min": milkyWay.opacityMin,
-            "--mw-op-max": milkyWay.opacityMax,
-            animation: `milky-breathe ${milkyWay.duration}s ease-in-out infinite`,
-          } as React.CSSProperties}
-        >
+      {/* Milky way — multi-layer diagonal band */}
+      {milkyWay.enabled && (() => {
+        const rot       = milkyWay.rotation;
+        const bw        = milkyWay.bandWidth  ?? 1.0;
+        const dens      = Math.round(milkyWay.density ?? 3);
+        const hue       = milkyWay.hue        ?? 260;
+        const c = (a: number) => `hsla(${hue}, 55%, 72%, ${a})`;
+        const bandStars = generateMilkyWayStars(rot, bw, dens);
+        return (
           <div
+            className="absolute inset-0 pointer-events-none"
             style={{
-              position:   "absolute",
-              top: "50%", left: "50%",
-              width:      "220%",
-              height:     "30%",
-              transform:  `translate(-50%,-50%) rotate(${milkyWay.rotation}deg)`,
-              background: "radial-gradient(ellipse at center, rgba(135,108,240,0.24) 0%, rgba(80,58,185,0.1) 42%, transparent 70%)",
-              filter:     "blur(28px)",
-            }}
-          />
-          <div
-            style={{
-              position:   "absolute",
-              top: "50%", left: "50%",
-              width:      "160%",
-              height:     "8%",
-              transform:  `translate(-50%,-50%) rotate(${milkyWay.rotation}deg)`,
-              background: "radial-gradient(ellipse at center, rgba(180,160,255,0.14) 0%, transparent 70%)",
-              filter:     "blur(16px)",
-            }}
-          />
-        </div>
-      )}
+              "--mw-op-min": milkyWay.opacityMin,
+              "--mw-op-max": milkyWay.opacityMax,
+              animation: `milky-breathe ${milkyWay.duration}s ease-in-out infinite`,
+            } as React.CSSProperties}
+          >
+            {/* Outer diffuse halo */}
+            <div style={{
+              position: "absolute", top: "50%", left: "50%",
+              width: "270%", height: `${bw * 44}%`,
+              transform: `translate(-50%,-50%) rotate(${rot}deg)`,
+              background: `radial-gradient(ellipse at center, ${c(0.14)} 0%, ${c(0.05)} 55%, transparent 70%)`,
+              filter: "blur(42px)",
+            }} />
+            {/* Main band */}
+            <div style={{
+              position: "absolute", top: "50%", left: "50%",
+              width: "235%", height: `${bw * 26}%`,
+              transform: `translate(-50%,-50%) rotate(${rot}deg)`,
+              background: `radial-gradient(ellipse at center, ${c(0.32)} 0%, ${c(0.15)} 42%, transparent 70%)`,
+              filter: "blur(26px)",
+            }} />
+            {/* Bright core */}
+            <div style={{
+              position: "absolute", top: "50%", left: "50%",
+              width: "195%", height: `${bw * 10}%`,
+              transform: `translate(-50%,-50%) rotate(${rot}deg)`,
+              background: `radial-gradient(ellipse at center, ${c(0.48)} 0%, ${c(0.22)} 44%, transparent 70%)`,
+              filter: "blur(13px)",
+            }} />
+            {/* Inner bright thread */}
+            <div style={{
+              position: "absolute", top: "50%", left: "50%",
+              width: "165%", height: `${bw * 3.5}%`,
+              transform: `translate(-50%,-50%) rotate(${rot}deg)`,
+              background: `radial-gradient(ellipse at center, hsla(${hue}, 70%, 88%, 0.60) 0%, transparent 70%)`,
+              filter: "blur(7px)",
+            }} />
+            {/* Sub-bands (density >= 2) */}
+            {dens >= 2 && (
+              <>
+                <div style={{
+                  position: "absolute", top: "50%", left: "50%",
+                  width: "175%", height: `${bw * 8}%`,
+                  transform: `translate(-50%, calc(-50% - ${bw * 6}%)) rotate(${rot + 4}deg)`,
+                  background: `radial-gradient(ellipse at center, ${c(0.20)} 0%, transparent 70%)`,
+                  filter: "blur(22px)",
+                }} />
+                <div style={{
+                  position: "absolute", top: "50%", left: "50%",
+                  width: "155%", height: `${bw * 6}%`,
+                  transform: `translate(-50%, calc(-50% + ${bw * 5}%)) rotate(${rot - 3}deg)`,
+                  background: `radial-gradient(ellipse at center, ${c(0.16)} 0%, transparent 70%)`,
+                  filter: "blur(20px)",
+                }} />
+              </>
+            )}
+            {/* Extra sub-bands (density >= 4) */}
+            {dens >= 4 && (
+              <div style={{
+                position: "absolute", top: "50%", left: "50%",
+                width: "135%", height: `${bw * 4.5}%`,
+                transform: `translate(-50%, calc(-50% - ${bw * 11}%)) rotate(${rot + 7}deg)`,
+                background: `radial-gradient(ellipse at center, ${c(0.12)} 0%, transparent 70%)`,
+                filter: "blur(17px)",
+              }} />
+            )}
+            {/* Star cluster dots along the band */}
+            {dens >= 2 && bandStars.map((s, i) => (
+              <div key={i} style={{
+                position: "absolute",
+                left: `${s.x}%`,
+                top:  `${s.y}%`,
+                width:  `${s.sz}px`,
+                height: `${s.sz}px`,
+                borderRadius: "50%",
+                background: `hsla(${hue}, 30%, 92%, ${s.op})`,
+              }} />
+            ))}
+          </div>
+        );
+      })()}
 
       {/* Horizon glow */}
       {horizonGlow.enabled && (

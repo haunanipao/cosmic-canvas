@@ -53,6 +53,12 @@ export interface MilkyWayConfig {
   opacityMax: number;
   /** Breathe animation duration in seconds */
   duration: number;
+  /** Colour tint hue (0–360) for the band */
+  hue?: number;
+  /** Band thickness multiplier (0.3–2.5) */
+  bandWidth?: number;
+  /** Number of sub-layers / star cluster density (1–5) */
+  density?: number;
 }
 
 export interface HorizonGlowConfig {

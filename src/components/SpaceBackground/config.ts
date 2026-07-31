@@ -169,6 +169,9 @@ export const DEFAULT_SPACE_CONFIG: SpaceConfig = {
     opacityMin: 0.16,
     opacityMax: 0.27,
     duration:   28,
+    hue:        260,
+    bandWidth:  1.0,
+    density:    3,
   },
   horizonGlow: {
     enabled:  true,

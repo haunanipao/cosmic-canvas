@@ -23,6 +23,9 @@ interface PanelState {
   milkyEnabled:  boolean;
   milkyRotation: number;
   milkyOpacity:  number;
+  milkyHue:      number;
+  milkyBandWidth: number;
+  milkyDensity:  number;
   horizonEnabled:   boolean;
   horizonHue:       number;
   horizonIntensity: number;
@@ -39,6 +42,9 @@ const INITIAL: PanelState = {
   milkyEnabled:  true,
   milkyRotation: -28,
   milkyOpacity:  0.27,
+  milkyHue:      260,
+  milkyBandWidth: 1.0,
+  milkyDensity:  3,
   horizonEnabled:   true,
   horizonHue:       8,
   horizonIntensity: 0.6,
@@ -69,6 +75,9 @@ function deriveConfig(s: PanelState): SpaceConfig {
       rotation:   s.milkyRotation,
       opacityMin: +(s.milkyOpacity * 0.55).toFixed(3),
       opacityMax: s.milkyOpacity,
+      hue:        s.milkyHue,
+      bandWidth:  s.milkyBandWidth,
+      density:    s.milkyDensity,
     },
     horizonGlow: {
       enabled:  s.horizonEnabled,
@@ -343,7 +352,7 @@ export function ConfigPanel({ onChange }: ConfigPanelProps) {
       <button
         onClick={() => setOpen((v) => !v)}
         aria-label="Toggle scene controls"
-        className={`fixed bottom-6 right-6 z-50 w-9 h-9 rounded-full flex items-center justify-center backdrop-blur-md border transition-all duration-300 ${
+        className={`fixed top-6 right-6 z-50 w-9 h-9 rounded-full flex items-center justify-center backdrop-blur-md border transition-all duration-300 ${
           open
             ? "bg-violet-500/30 border-violet-400/50 text-violet-200 shadow-[0_0_20px_rgba(140,100,255,0.4)]"
             : "bg-white/8 border-white/15 text-white/50 hover:bg-white/14 hover:text-white/90 hover:border-white/25"
@@ -354,7 +363,7 @@ export function ConfigPanel({ onChange }: ConfigPanelProps) {
 
       {/* Panel */}
       <div
-        className={`fixed bottom-20 right-6 z-50 w-72 rounded-2xl border border-white/10 bg-black/60 backdrop-blur-xl shadow-[0_0_60px_rgba(0,0,0,0.8)] overflow-hidden transition-all duration-300 origin-bottom-right ${
+        className={`fixed top-[68px] right-6 z-50 w-72 rounded-2xl border border-white/10 bg-black/60 backdrop-blur-xl shadow-[0_0_60px_rgba(0,0,0,0.8)] overflow-hidden transition-all duration-300 origin-top-right ${
           open
             ? "opacity-100 scale-100 pointer-events-auto"
             : "opacity-0 scale-95 pointer-events-none"
@@ -402,6 +411,23 @@ export function ConfigPanel({ onChange }: ConfigPanelProps) {
           {/* Milky Way */}
           <Section title="Milky Way" defaultOpen={false}>
             <Toggle label="Enabled" checked={state.milkyEnabled} onChange={(v) => update("milkyEnabled", v)} />
+            {/* Colour tint */}
+            <div className="mb-3">
+              <div className="flex justify-between items-center mb-1.5">
+                <span className="text-[11px] text-white/50">Colour Tint</span>
+                <span
+                  className="w-4 h-4 rounded-full border border-white/20 shadow inline-block"
+                  style={{ background: `hsl(${state.milkyHue}, 55%, 65%)` }}
+                />
+              </div>
+              <input
+                type="range"
+                className="sp-hue-slider"
+                min={0} max={360}
+                value={state.milkyHue}
+                onChange={(e) => update("milkyHue", Number(e.target.value))}
+              />
+            </div>
             <SliderRow
               label="Rotation"
               value={state.milkyRotation}
@@ -410,11 +436,25 @@ export function ConfigPanel({ onChange }: ConfigPanelProps) {
               format={(v) => `${v}°`}
             />
             <SliderRow
+              label="Band Width"
+              value={state.milkyBandWidth}
+              min={0.3} max={2.5} step={0.1}
+              onChange={(v) => update("milkyBandWidth", v)}
+              format={(v) => v.toFixed(1)}
+            />
+            <SliderRow
               label="Brightness"
               value={state.milkyOpacity}
-              min={0.05} max={0.6} step={0.01}
+              min={0.05} max={0.7} step={0.01}
               onChange={(v) => update("milkyOpacity", v)}
               format={(v) => v.toFixed(2)}
+            />
+            <SliderRow
+              label="Star Density"
+              value={state.milkyDensity}
+              min={1} max={5} step={1}
+              onChange={(v) => update("milkyDensity", v)}
+              format={(v) => (["Sparse", "Light", "Medium", "Rich", "Dense"][v - 1] ?? String(v))}
             />
           </Section>
 
