@@ -43,8 +43,7 @@ export function useSpaceBackground(config: SpaceConfig = DEFAULT_SPACE_CONFIG): 
       del: r() * 11,
       col: tinyColors[Math.floor(r() * tinyColors.length)],
     }));
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [config.tinyStars.count, config.tinyStars.seed, tinyColors]);
+  }, [config.tinyStars.count, config.tinyStars.seed, tinyColors.join()]);
 
   const mediumStars = useMemo<TinyStar[]>(() => {
     const r = makePRNG(config.mediumStars.seed);
@@ -57,8 +56,7 @@ export function useSpaceBackground(config: SpaceConfig = DEFAULT_SPACE_CONFIG): 
       del: r() * 11,
       col: tinyColors[Math.floor(r() * tinyColors.length)],
     }));
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [config.mediumStars.count, config.mediumStars.seed, tinyColors]);
+  }, [config.mediumStars.count, config.mediumStars.seed, tinyColors.join()]);
 
   const brightStars = useMemo<BrightStar[]>(() => {
     const r = makePRNG(config.brightStars.seed);
@@ -70,8 +68,7 @@ export function useSpaceBackground(config: SpaceConfig = DEFAULT_SPACE_CONFIG): 
       del: r() * 6,
       col: brightColors[Math.floor(r() * brightColors.length)],
     }));
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [config.brightStars.count, config.brightStars.seed, brightColors]);
+  }, [config.brightStars.count, config.brightStars.seed, brightColors.join()]);
 
   const dustMotes = useMemo<DustMote[]>(() => {
     const r = makePRNG(config.dustMotes.seed);
